@@ -1,217 +1,103 @@
-MathRun.Game = function(game){
-	// define game variables to reuse them in MathRun.item functions
-	this._scoreText = null;
-	this._score = 0;
-	this._min = 1;
-	this._max = 99;
-	this._fontStyle = { font: "80px Arial", fill: "#FFBC6B", stroke: "#333", strokeThickness: 5, align: "center" };
-	this._answer = 0;
-	this._qText = null;
-	this._timerStart = 0;
-};
-MathRun.Game.prototype = {
+import Phaser from 'phaser';
+import { showScreen, screen, action, arrow } from './screen.js';
 
-	init: function(clear) {
-		if(clear) {
-			this._score = 0;
-			this._timerStart = 0;
-		}
-	},
+const roundDuration = 3000;
 
-	create: function(){
-		this.add.sprite(0, 0, 'background');
-		this.add.sprite(10, 5, 'score-bg');
-		// add pause button
-		this.add.button(MathRun.GAME_WIDTH-96-10, 5, 'button-pause', this.managePause, this);
+export default class Game extends Phaser.Scene {
+  constructor() {
+    super('Game');
+  }
 
-		// initialize the score text with 0
-		var fontStyle = { font: "35px Arial", fill: "#ffffff", stroke: "#333", strokeThickness: 3, align: "center" };
-		this._scoreText = this.add.text(120, 22, "0", fontStyle);
-		this._numberGroup = this.add.group();
+  create() {
+    this.score = 0;
+    this.remaining = null;
+    this.overlay = false;
+    this.finished = false;
+    showScreen(`
+      <div class="board">
+        <div class="hud"><span class="stat">Score <b id="score">0</b></span><button id="pause">Pause</button></div>
+        <div class="track" aria-hidden="true"><b class="paw">🐾</b></div>
+        <div class="controls"><div class="timer"><i></i></div>
+        <div class="eyebrow">Add to one digit</div>
+        <h1 class="question" aria-live="polite"></h1>
+        <div class="tiles" role="group" aria-label="Choose a digit"></div></div>
+      </div>
+      <div class="pause-panel" hidden>
+        <h1>Trail break</h1><p>Pip is ready when you are.</p>
+        <div class="actions">
+          <button id="resume" class="primary">Resume run ${arrow}</button>
+          <button id="restart">Restart</button><button id="menu">Main menu</button>
+        </div>
+      </div>`, true);
+    this.question = screen.querySelector('.question');
+    this.bar = screen.querySelector('.timer i');
+    this.scoreText = screen.querySelector('#score');
+    this.tiles = [];
+    const grid = screen.querySelector('.tiles');
+    for (let digit = 1; digit <= 9; digit++) {
+      const tile = document.createElement('button');
+      tile.textContent = digit;
+      tile.addEventListener('click', () => this.choose(digit));
+      grid.append(tile);
+      this.tiles[digit] = tile;
+    }
+    action('#pause', () => this.pauseRound(true));
+    action('#resume', () => this.pauseRound(false));
+    action('#restart', () => this.scene.restart());
+    action('#menu', () => this.scene.start('MainMenu'));
+    this.nextQuestion();
+  }
 
-		var yMultiple = -1;
-		for(var i=0;i<9;i++) {
-			var xMultiple = i % 3;
-			if(xMultiple == 0) {
-				yMultiple++;
-			}
-			var x = (640/3)*xMultiple+(640/8);
-			var y = (960/2) + (960/6)*yMultiple;
-			this.addNumbers(i+1, x, y);
-		}
+  nextQuestion() {
+    const value = Phaser.Math.Between(1, 99);
+    this.answer = 1 + ((value - 1) % 9);
+    this.question.textContent = value;
+  }
 
-		this._qText = this.add.text(640/3+(640/8), (960/2) - (960/4), "0", this._fontStyle);
-		this._numberGroup.add(this._qText);
-		this.showQuestion();
+  choose(digit) {
+    if (this.finished || this.overlay) return;
+    if (digit === this.answer) {
+      this.scoreText.textContent = ++this.score;
+      const paw = screen.querySelector('.paw');
+      paw.style.left = `${100 * (1 - 1 / (1 + this.score / 8))}%`;
+      this.tiles[digit].animate(
+        [{ backgroundColor: '#9be7bd', color: '#18253a' }, { backgroundColor: '#393050', color: '#fff4df' }],
+        { duration: 260 }
+      );
+      this.nextQuestion();
+      this.remaining = roundDuration;
+      this.bar.style.transform = 'scaleX(1)';
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.scoreText.animate([{ opacity: 0.35 }, { opacity: 1 }], 240);
+      }
+      return;
+    }
+    this.finished = true;
+    for (const tile of this.tiles.slice(1)) tile.disabled = true;
+    this.tiles[digit].classList.add('wrong');
+    this.tiles[digit].textContent = digit + ' ×';
+    this.tiles[this.answer].classList.add('right');
+    this.tiles[this.answer].textContent = this.answer + ' ✓';
+    this.time.delayedCall(1500, () => this.endRound());
+  }
 
-		this.add.sprite(210, 15, 'timer-screen');
-		this._timer = this.add.sprite(254, 23, 'timer');
-		this._timer.maxWidth = this._timer.width;
-	},
+  pauseRound(paused) {
+    if (this.finished) return;
+    this.overlay = paused;
+    screen.querySelector('.board').hidden = paused;
+    screen.querySelector('.pause-panel').hidden = !paused;
+    screen.querySelector(paused ? '#resume' : '#pause').focus();
+  }
 
-	managePause: function(){
-		// pause the game
-		this.game.paused = true;
-		this._numberGroup.visible = false;
-		var pauseGroup = this.add.group();
-		// show pause screen
-		var pauseScreen = this.add.sprite(20, 150, 'pause-screen');
-		var resumeButton = this.add.sprite(150, 350, 'resume');
-		var restartButton = this.add.sprite(150, 500, 'restart');
-		var exitButton = this.add.sprite(150, 650, 'exit');
-		pauseGroup.add(pauseScreen);
-		pauseGroup.add(resumeButton);
-		pauseGroup.add(restartButton);
-		pauseGroup.add(exitButton);
+  update(_time, delta) {
+    if (this.remaining === null || this.overlay || this.finished) return;
+    this.remaining = Math.max(0, this.remaining - delta);
+    this.bar.style.transform = `scaleX(${this.remaining / roundDuration})`;
+    if (this.remaining === 0) this.endRound();
+  }
 
-		this._pauseGroup = pauseGroup;
-		// Add a input listener that can help us return from being paused
-    	this.input.onDown.add(this.registerUnpause, this);
-	},
-
-	registerUnpause: function(event) {
-		var x1 = 150
- 		var x2 = x1+350;
-		var resumeY1 = 350;
-		var resumeY2 = resumeY1+132;
-		var restartY1 = 500;
- 		var restartY2 = restartY1+132;
-		var exitY1 = 650, exitY2 = exitY1+132;
-		if(event.x > x1 && event.x < x2) {
-	        // Check if the click was inside resume button
-	        if(event.y > resumeY1 && event.y < resumeY2){
-				this.resumeGame();
-	        }
-
-			// Check if the click was inside restart button
-			if(event.y > restartY1 && event.y < restartY2) {
-				this.restartGame();
-			}
-
-			// Check if the click was inside exit button
-			if(event.y > exitY1 && event.y < exitY2) {
-				this.exitGame();
-			}
-		}
-	},
-
-	resumeGame: function() {
-		this._numberGroup.visible = true;
-		this._pauseGroup.destroy();
-		this.game.paused = false;
-	},
-
-	restartGame: function() {
-		this._numberGroup.visible = true;
-		this.game.paused = false;
-		// start the Game state with scores cleared
-		this.state.start('Game',true,false,true);
-	},
-
-	exitGame: function() {
-		this._numberGroup.visible = true;
-		this.game.paused = false;
-		// redirect to main menu
-		this.state.start('MainMenu',true,false);
-	},
-
-	showQuestion: function() {
-		var q = this.getRandomInt(this._min, this._max);
-		this._answer = getAnswer(q);
-		this._qText.setText(q);
-	},
-
-	update: function() {
-		if(this._timerStart) {
-			var endTime = getCurrentTime();
-			var elapsedTime = Math.abs((endTime - this._timerStart)/1000);
-			if(elapsedTime < 3) {
-				this._timer.width = this._timer.maxWidth - (elapsedTime/3 * this._timer.maxWidth);
-			} else {
-				this._timer.width = 0;
-				this.state.start('GameOver', true, false, this._score);
-			}
-		}
-
-		this.updateScore();
-	},
-
-	updateScore: function() {
-		this._scoreText.setText(this._score);
-	},
-
-	addNumbers: function(n, x, y) {
-		var element = this.add.sprite(x-30, y-20, 'number');
-		var text = this.add.text(x, y, n, this._fontStyle);
-		this._numberGroup.add(element);
-		this._numberGroup.add(text);
-		element.inputEnabled = true;
-		element.events.onInputDown.add(function(){this.validate(n)}, this);
-	},
-
-	/**
-	 * Returns a random integer between min (inclusive) and max (inclusive)
-	 * Using Math.round() will give you a non-uniform distribution!
-	 */
-	getRandomInt: function(min, max) {
-	    return Math.floor(Math.random() * (max - min + 1)) + min;
-	},
-
-	validate: function(n) {
-		var self = this;
-		if(this._answer == n) {
-			this._score = this._score + 1;
-			this.showQuestion();
-			this._timerStart = getCurrentTime();
-		} else {
-			this.game.paused = true;
-			var xMultiple = (n-1) % 3;
-			yMultiple = Math.floor((n-1)/3);
-			var x = (640/3)*xMultiple+(640/8);
-			var y = (960/2) + (960/6)*yMultiple;
-			this.showNumberBackground(x,y,n,'red');
-			var xMultiple = (this._answer-1) % 3;
-			yMultiple = Math.floor((this._answer-1)/3);
-			var x = (640/3)*xMultiple+(640/8);
-			var y = (960/2) + (960/6)*yMultiple;
-			this.showNumberBackground(x,y,this._answer,'green');
-			setTimeout(function() {
-				self.game.paused = false;
-				self.state.start('GameOver', true, false, self._score);
-			}, 1500);
-		}
-	},
-
-	showNumberBackground: function(x, y, n, color) {
-		var element = this.add.sprite(x-30, y-20, 'number-'+color);
-		this.add.text(x, y, n, this._fontStyle);
-	},
-
-	startGame: function() {
-		// start the Game state
-		this.state.start('Game');
-	}
-};
-
-function getAnswer(n) {
-	while(n.toString().length != 1) {
-		n = sumDigits(n);
-	}
-
-	return n;
-}
-
-function sumDigits(n) {
-	var sum=0;
-	while(n>0) {
-	   sum=sum+n%10;
-	   n=Math.floor(n/10);
-	}
-
-	return sum;
-}
-
-function getCurrentTime() {
-	var currentDate = new Date();
-	return currentDate.getTime();
+  endRound() {
+    this.finished = true;
+    this.scene.start('GameOver', { score: this.score });
+  }
 }

@@ -1,0 +1,154 @@
+:root {
+  color-scheme: dark;
+  font-family: "Avenir Next", "Trebuchet MS", sans-serif;
+  color: #fff4df;
+  background: #17112d;
+  --gold: #ffd476;
+  --ink: #211735;
+  --pad: clamp(16px, 4vw, 28px);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#191431b8, #100d22db), url('./img/moonlit-run.jpg') center 46% / cover;
+  filter: blur(14px);
+}
+#screen {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 460px);
+  min-height: min(820px, 100svh);
+  display: grid;
+  background: #231638 url('./img/moonlit-run.jpg') center 55% / cover;
+  box-shadow: 0 12px 60px #0a0818a6;
+}
+#screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(180deg, #110b2226, transparent 36%, transparent 67%, #130d26 100%);
+}
+@media (min-width: 501px) {
+  #screen { border-radius: 24px; overflow: hidden; border: 2px solid #756180; min-height: min(820px, 96svh); }
+}
+@media (max-width: 500px) { #screen { width: 100%; min-height: 100svh; } }
+h1, h2, p { margin: 0; }
+p { font-size: 17px; line-height: 1.45; }
+button {
+  min-height: 48px;
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 750;
+  color: #fff4df;
+  background: #393050;
+  border: 1px solid #967ea4;
+  border-radius: 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover { filter: brightness(1.12); }
+button:active { transform: translateY(2px); }
+button:focus-visible { outline: 3px solid #a7ffec; outline-offset: 3px; }
+.primary {
+  background: linear-gradient(#ffdf8a, #ffbd55);
+  color: #35203a;
+  border: 2px solid #ffe6a8;
+  box-shadow: 0 4px 0 #a76136, 0 6px 10px #13082080;
+  min-height: 57px;
+  width: 100%;
+  font-size: 21px;
+}
+.home, .board, .pause-panel, .results {
+  padding: max(var(--pad), env(safe-area-inset-top)) var(--pad) max(var(--pad), env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+.hud { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.badge, .stat, .help, #pause {
+  background: #211735ea;
+  border: 1px solid #9c87aa;
+  border-radius: 24px;
+}
+.badge, .hud .stat { padding: 7px 14px; font-weight: 700; }
+.badge i { font-style: normal; color: var(--gold); margin-right: 4px; }
+.badge b, .hud b { color: var(--gold); margin-left: 4px; }
+.help { width: 46px; min-height: 46px; padding: 0; font: bold 24px Georgia, serif; }
+.title {
+  margin: clamp(12px, 3svh, 32px) auto 0;
+  text-align: center;
+  text-transform: uppercase;
+  font: italic 1000 clamp(65px, min(18vw, 11svh), 99px)/.82 "Arial Black", "Helvetica Neue", sans-serif;
+  letter-spacing: -.07em;
+  color: #ffefd1;
+  transform: rotate(-5deg);
+  -webkit-text-stroke: 1px #311d39;
+  text-shadow: 0 3px #47213d, -3px 6px #47213d, -5px 8px #130e27;
+}
+.title span { display: block; color: #ffc15c; }
+.launch { margin: auto 0 0; text-align: center; padding-top: 90px; }
+.launch p { margin-bottom: 12px; font-weight: 650; text-shadow: 0 2px 5px #110b22; }
+.start span { margin-right: 8px; font-size: 15px; }
+dialog, .controls, .results, .pause-panel {
+  background: #211a35f5;
+  border: 1px solid #816789;
+  border-radius: 20px;
+}
+dialog { width: min(370px, 90vw); padding: 25px; color: #fff4df; }
+dialog::backdrop { background: #100b22cf; }
+dialog p { margin: 13px 0; }
+dialog .example { font-size: 29px; font-weight: 800; color: var(--gold); }
+dialog button { margin-top: 8px; }
+.board { gap: 10px; }
+.track {
+  height: 2px;
+  margin: 12px 15px;
+  background: repeating-linear-gradient(90deg, #ffe7a7 0 5px, transparent 5px 10px);
+  position: relative;
+}
+.paw {
+  position: absolute; top: 50%; left: 0;
+  transform: translate(-50%, -50%); transition: left .28s ease-out;
+  background: #ffd476; border-radius: 50%; padding: 2px 4px; font-size: 15px;
+}
+.controls { margin-top: auto; padding: 17px; text-align: center; }
+.timer { height: 6px; margin-bottom: 14px; background: #554366; overflow: hidden; border-radius: 5px; }
+.timer i { display: block; height: 100%; background: var(--gold); transform-origin: left; }
+.eyebrow { color: #ffdc91; font-size: 14px; font-weight: 750; letter-spacing: 1px; }
+.question { font: 800 clamp(52px, 9svh, 85px)/1.12 "Avenir Next", sans-serif; font-variant-numeric: tabular-nums; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.tiles button { min-height: clamp(48px, 7svh, 62px); font-size: 25px; padding: 4px; box-shadow: 0 2px #151022; }
+.tiles .wrong { background: #854450; }
+.tiles .right { background: #29694f; }
+.pause-panel, .results { align-self: end; margin: var(--pad); padding: 24px; }
+.pause-panel h1, .results h1, dialog h2 { font: bold 35px/1.2 Georgia, serif; color: #ffdfa0; }
+.results h1 { margin: 4px 0; }
+.actions { display: grid; gap: 10px; margin-top: 18px; }
+.totals { display: flex; gap: 32px; margin-top: 14px; }
+.totals .stat { border: 0; }
+.totals strong { display: block; font-size: 30px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .paw { transition: none; } }
+
+/* Keep Pip in the open part of the scene above the keypad. */
+.board { position: relative; isolation: isolate; background: #19142c; }
+.board::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 clamp(220px, 35svh, 300px);
+  background: linear-gradient(0deg, #19142c, transparent 18%), url('./img/moonlit-run.jpg') center 64% / cover;
+}
