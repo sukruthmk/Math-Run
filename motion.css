@@ -1,0 +1,98 @@
+/* The camera stays on the number pad. Only the strip under Pip's paws scrolls. */
+.valley { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .valley {
+    display: block;
+    position: absolute;
+    pointer-events: none;
+    top: 0;
+    left: calc(-1 * var(--start, 0px));
+    width: 100vw;
+    height: 100%;
+  }
+  .track {
+    position: absolute;
+    top: var(--ground);
+    height: 5%;
+    width: 100%;
+    transform: translateY(-50%);
+    overflow: hidden;
+    mask-image: linear-gradient(transparent, #000b 35% 65%, transparent);
+  }
+  .track::before {
+    content: "";
+    display: block;
+    width: calc(100% + 2 * var(--pip));
+    height: 100%;
+    background: url('./img/trail.svg') 0 0 / calc(2 * var(--pip)) 100% repeat-x;
+    /* A planted paw moves 46 / 600 of the frame per pose, 16 poses per stride. */
+    animation: scroll-path calc(1.63 * var(--stride)) linear infinite;
+  }
+  .runner::before { animation: footfall var(--stride) ease-in-out infinite; }
+
+  .valley i {
+    position: absolute;
+    width: clamp(3px, .55vmin, 7px);
+    aspect-ratio: 1;
+    background: #ffffb0;
+    border-radius: 50%;
+    box-shadow: 0 0 3px 1px #ffc134, 0 0 10px 4px #ff9313a8;
+    animation: drift 5.2s ease-in-out infinite;
+  }
+  .valley i:nth-of-type(even) { animation-duration: 6.7s; animation-direction: reverse; }
+  .valley i:nth-of-type(3n) { animation-duration: 4.5s; }
+  .meteor {
+    position: absolute;
+    left: 34%;
+    top: 4%;
+    width: 13vmin;
+    height: 2px;
+    background: linear-gradient(90deg, #fff8d9, #ffc26c73, transparent);
+    border-radius: 50%;
+    transform-origin: left;
+    animation: meteor 10s linear -7.5s infinite;
+  }
+  .meteor::before {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    top: -1px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 6px 2px #ffe8ae;
+  }
+  .demo p { animation: work-step 7s ease-in-out infinite; }
+  .demo p + p { animation-delay: -3.5s; }
+
+  /* Stop the scene behind Help and while revealing a wrong answer. */
+  #screen:has(dialog[open]) .home *,
+  #screen:has(dialog[open]) .home *::before,
+  .stopped *, .stopped *::before { animation-play-state: paused; }
+}
+
+@keyframes scroll-path {
+  to { transform: translateX(calc(-2 * var(--pip))); }
+}
+@keyframes footfall {
+  0%, 100% { opacity: .6; transform: scaleX(.8); }
+  25%, 75% { opacity: 1; transform: scaleX(1); }
+  50% { opacity: .9; transform: scaleX(.75); }
+}
+@keyframes drift {
+  0%, 100% { opacity: 0; transform: translate(-1vmin, 1vmin) scale(.5); }
+  25% { opacity: .85; }
+  48% { opacity: .4; transform: translate(2vmin, -3vmin) scale(1.15); }
+  70% { opacity: 1; }
+  85% { transform: translate(-.5vmin, -5vmin) scale(.8); }
+}
+@keyframes meteor {
+  0%, 90% { opacity: 0; transform: rotate(-29deg) scaleX(.1); }
+  93% { opacity: 1; }
+  99%, 100% { opacity: 0; transform: translate(-24vmin, 13vmin) rotate(-29deg) scaleX(1.7); }
+}
+@keyframes work-step {
+  0%, 44%, 100% { opacity: 1; transform: none; }
+  48% { opacity: 0; transform: translateY(-.38em); }
+  49%, 94% { opacity: 0; transform: translateY(.38em); }
+}

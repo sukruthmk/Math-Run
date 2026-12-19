@@ -1,0 +1,32 @@
+.pip-cycle {
+  display: block;
+  aspect-ratio: 3 / 2;
+  background: url('./img/pip.webp') center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pip-cycle {
+    background: url('./img/pip-run.webp') 0 0 / 400% 400% no-repeat;
+    animation: gallop var(--stride, 640ms) steps(1, end) infinite;
+  }
+}
+
+/* One pose per cell in the 4 × 4 sheet. */
+@keyframes gallop {
+    0%      { background-position:      0%      0%; }
+    6.25%   { background-position: 33.333%      0%; }
+   12.5%    { background-position: 66.667%      0%; }
+   18.75%   { background-position:    100%      0%; }
+   25%      { background-position:      0% 33.333%; }
+   31.25%   { background-position: 33.333% 33.333%; }
+   37.5%    { background-position: 66.667% 33.333%; }
+   43.75%   { background-position:    100% 33.333%; }
+   50%      { background-position:      0% 66.667%; }
+   56.25%   { background-position: 33.333% 66.667%; }
+   62.5%    { background-position: 66.667% 66.667%; }
+   68.75%   { background-position:    100% 66.667%; }
+   75%      { background-position:      0%    100%; }
+   81.25%   { background-position: 33.333%    100%; }
+   87.5%    { background-position: 66.667%    100%; }
+   93.75%   { background-position:    100%    100%; }
+}

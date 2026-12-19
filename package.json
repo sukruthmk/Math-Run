@@ -8,6 +8,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
     "phaser": "4.3.0"
   },
   "devDependencies": {

@@ -1,26 +1,37 @@
 import Phaser from 'phaser';
-import { showScreen, bestScore, action, arrow } from './screen.js';
+import { equation } from './digits.js';
+import { showScreen, bestScore, action, rest, play } from './screen.js';
 
 export default class GameOver extends Phaser.Scene {
   constructor() {
     super('GameOver');
   }
 
-  create({ score }) {
+  create({ score, problem, timedOut }) {
     const previous = bestScore();
     const best = bestScore(score);
+    const title = score > previous ? 'A new best!' : timedOut ? 'Time’s up!' : 'Trail’s end';
+    const { number, steps } = problem;
+    const solution = steps.length
+      ? steps.map(step => `<span>${equation(step)}</span>`).join(' ')
+      : `<span><strong>${number}</strong> is already one digit.</span>`;
     showScreen(`
-      <div class="results"><div class="eyebrow">Moonlit trail</div>
-      <h1>${score > previous ? 'A new best!' : 'Trail’s end'}</h1>
-      <p>${score ? `You and Pip took ${score} ${score === 1 ? 'step' : 'steps'} together.` : 'Pip’s paws are ready for another try.'}</p>
-      <div class="totals">
-        <div><span class="stat">Score</span><strong>${score}</strong></div>
-        <div><span class="stat">Best</span><strong>${best}</strong></div>
-      </div>
-      <div class="actions">
-        <button class="primary">Play again ${arrow}</button>
-        <button id="menu">Main menu</button>
-      </div></div>`, true);
+      <div class="results interlude">
+        ${rest}
+        <div class="panel">
+          <h1>${title}</h1>
+          <p class="last-number">Last number <b>${number}</b></p>
+          <p class="solution">${solution}</p>
+          <div class="totals">
+            <span class="badge">Score <b>${score}</b></span>
+            <span class="badge best">Best <b>${best}</b></span>
+          </div>
+          <div class="actions">
+            <button class="primary">${play} Play again</button>
+            <button id="menu">Main menu</button>
+          </div>
+        </div>
+      </div>`);
     action('.primary', () => this.scene.start('Game'));
     action('#menu', () => this.scene.start('MainMenu'));
   }

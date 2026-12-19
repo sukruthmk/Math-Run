@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
-import trail from '../img/moonlit-run.jpg';
+import pip from '../img/pip.webp';
+import gallop from '../img/pip-run.webp';
+import logo from '../img/math-run.webp';
+import resting from '../img/pip-rest.webp';
 import { showScreen } from './screen.js';
 
 export default class Preloader extends Phaser.Scene {
@@ -8,8 +11,11 @@ export default class Preloader extends Phaser.Scene {
   }
 
   preload() {
-    showScreen('<p class="desc" role="status">Loading Math Run…</p>');
-    this.load.image('moonlit-run', trail);
+    showScreen('<p class="loading" role="status">Loading Math Run…</p>');
+    const runner = matchMedia('(prefers-reduced-motion: reduce)').matches ? pip : gallop;
+    for (const [key, url] of Object.entries({ runner, logo, resting })) {
+      this.load.image(key, url);
+    }
   }
 
   create() {
