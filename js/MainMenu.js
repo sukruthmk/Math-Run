@@ -17,11 +17,11 @@ export default class MainMenu extends Phaser.Scene {
           <button class="help" aria-label="How to play">?</button>
         </div>
         <h1 class="title"><img src="${logo}" alt="Math Run" draggable="false"></h1>
-        <div class="demo" aria-hidden="true">
+        <div class="demo" role="math" aria-label="78 becomes 15, then 6">
           <b>78</b> <span>➜</span>
           <div>
             <p>${equation(steps[0])} <span>➜</span></p>
-            <p>${steps[1].from} <span>➜</span> ${steps[1].digits.join(' + ')} =</p>
+            <p><strong>${steps[1].from} <span>➜</span> </strong>${steps[1].digits.join(' + ')} =</p>
           </div>
           <strong>${answer}</strong>
         </div>
@@ -35,7 +35,7 @@ export default class MainMenu extends Phaser.Scene {
         <h2 id="guide-title">How to play</h2>
         <p>Add the digits until one remains.</p>
         <p class="example">78 → 15 → 6</p>
-        <p>7 + 8 makes 15. Then 1 + 5 makes 6. Tap 6 to move Pip forward.</p>
+        <p>7 + 8 = 15. Then 1 + 5 = 6. Tap 6 to move Pip.</p>
         <p>Take your time on the first number. After that, you have three seconds per answer.</p>
         <button class="primary close">Got it</button>
       </dialog>`);

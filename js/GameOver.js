@@ -10,7 +10,8 @@ export default class GameOver extends Phaser.Scene {
   create({ score, problem, timedOut }) {
     const previous = bestScore();
     const best = bestScore(score);
-    const title = score > previous ? 'A new best!' : timedOut ? 'Time’s up!' : 'Trail’s end';
+    const newBest = score > previous;
+    const title = newBest ? 'A new best!' : timedOut ? 'Time’s up!' : 'Trail’s end';
     const { number, steps } = problem;
     const solution = steps.length
       ? steps.map(step => `<span>${equation(step)}</span>`).join(' ')
@@ -20,7 +21,7 @@ export default class GameOver extends Phaser.Scene {
         ${rest}
         <div class="panel">
           <h1>${title}</h1>
-          <p class="last-number">Last number <b>${number}</b></p>
+          <p class="last-number">${newBest && timedOut ? 'Time’s up! ' : ''}Last number <b>${number}</b></p>
           <p class="solution">${solution}</p>
           <div class="totals">
             <span class="badge">Score <b>${score}</b></span>

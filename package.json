@@ -5,13 +5,16 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build --base=./",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "npm run build && playwright test --project=chromium",
+    "test:all": "npm run build && playwright test"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",
     "phaser": "4.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "vite": "8.4.2"
   }
 }

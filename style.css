@@ -206,17 +206,40 @@ button svg { width: 1em; fill: currentColor; }
   margin-bottom: 6px;
 }
 .interlude {
-  display: grid;
-  place-content: center;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  height: 100dvh;
+  overflow: auto;
   padding: var(--top) var(--pad) calc(var(--bottom) + 10px);
   background: #0a13402b;
 }
-.rest { height: min(30svh, 56vw, 100dvh - 402px); margin-bottom: -3px; }
+/* Let Pip shrink to the space left above the controls, including on notched phones. */
+.interlude .panel { flex: none; }
+.rest {
+  height: min(30svh, 56vw);
+  min-height: 0;
+  object-fit: contain;
+  object-position: bottom;
+  margin-bottom: -3px;
+}
 .actions { display: grid; gap: 16px; margin: 20px 0 6px; }
-.totals { display: flex; justify-content: space-evenly; margin-top: 18px; gap: 6px; }
+.totals {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  margin-top: 18px;
+  gap: 12px 6px;
+}
 .totals .badge { font-size: 16px; padding: 4px 10px; gap: 6px; border: none; }
 .totals .badge::before { width: 25px; }
+@container (max-width: 288px) {
+  .totals .badge { padding-inline: 5px; gap: 4px; font-size: 14px; }
+  .totals .badge b { font-size: 18px; }
+  .totals .badge::before { width: 18px; height: 26px; }
+}
 .last-number { color: #e1d9ff; }
 .last-number b { color: white; font-weight: 1000; }
 .solution {
@@ -314,12 +337,16 @@ dialog button { width: 100%; margin: 10px 0 6px; }
 .tiles .wrong { --key: #af345b; border-color: #ffa1a6; }
 .tiles .right { --key: #137c69; border-color: #89ffcb; }
 
-@media (orientation: portrait), (max-aspect-ratio: 13/10) and (min-height: 541px) {
+@media (max-height: 540px) {
+  .title { height: 30%; width: 54svh; }
+  .demo { top: 40%; }
+}
+@media (max-aspect-ratio: 13/10), (max-width: 540px) {
   .title { top: max(72px, 10%); height: min(29%, 39% - 72px); width: min(90vw, 58svh); }
   .demo { top: 44%; }
   .home { --pip: min(76vw, 38svh); }
 }
-@media (orientation: portrait) {
+@media (orientation: portrait) and (height > 405px) {
   .board {
     --start: var(--pad);
     --ground: 93%;
@@ -370,61 +397,107 @@ dialog button { width: 100%; margin: 10px 0 6px; }
   .tiles { margin-top: 8px; gap: 10px 8px; }
   .tiles button { border-radius: 12px; }
 }
-@media (max-height: 540px) and (orientation: landscape) {
-  .title { height: 30%; width: 54svh; }
-  .demo { top: 40%; }
-  dialog.panel { width: min(92vw, 480px); padding: 12px 18px; font-size: 16px; }
+@media (max-height: 550px) {
+  dialog.panel {
+    width: min(92vw, 480px);
+    max-height: calc(100dvh - 26px);
+    padding: 12px 18px;
+    font-size: 16px;
+  }
   dialog p { margin: 6px 0; }
   dialog .example { font-size: 24px; }
   dialog .primary { min-height: 44px; font-size: 18px; margin-top: 4px; }
-  .board { grid-template-columns: 1fr min(46vw, 350px); padding-right: max(var(--pad), env(safe-area-inset-right)); }
-  .board .hud { right: calc(min(46vw, 350px) + max(var(--pad), env(safe-area-inset-right)) + var(--pad)); }
+  .tiles button { min-height: 44px; }
+  .controls .question { font-size: 44px; }
+  .eyebrow { font-size: 13px; }
+  .actions button { min-height: 44px; font-size: 18px; }
+}
+@media (max-height: 380px) {
+  dialog.panel { padding-block: 8px; line-height: 1.2; }
+  dialog.panel h2 { font-size: 24px; }
+  dialog p { margin: 4px 0; }
+  dialog .example { font-size: 22px; }
+}
+/* A very short portrait window also needs the side-by-side keypad. */
+@media (max-height: 540px) and (orientation: landscape), (max-height: 405px) {
+  .board {
+    --keypad: clamp(184px, 46vw, 350px);
+    grid-template-columns: 1fr var(--keypad);
+    padding-right: max(var(--pad), env(safe-area-inset-right));
+  }
+  .board .hud {
+    right: calc(var(--keypad) + max(var(--pad), env(safe-area-inset-right)) + var(--pad));
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .board .hud button { flex: none; }
   .controls { margin-top: min(11svh, max(0px, 100svh - 330px)); }
-  .interlude { grid-template-columns: auto min(60vw, 350px); align-items: center; gap: 14px; }
+  .start { min-height: 44px; font-size: 20px; width: 200px; }
+}
+@media (max-width: 405px) and (max-height: 405px) {
+  .board .hud { flex-direction: column; }
+  .board .badge { padding: 5px 6px; gap: 4px; font-size: 14px; }
+  .board .badge b { font-size: 18px; }
+  .board .badge::before { display: none; }
+}
+@media (max-height: 540px) and (orientation: landscape) and (width > 405px) {
+  .interlude { flex-direction: row; gap: 14px; }
   .rest { height: min(48svh, 29vw); }
-  .interlude .panel { width: 100%; padding: 8px 14px; }
+  .interlude .panel { width: min(60vw, 350px); padding: 8px 14px; }
   .interlude h1 { margin-bottom: 2px; }
   .solution { font-size: 17px; }
   .last-number { font-size: 14px; }
   .actions, .totals { margin-top: 10px; }
   .actions { gap: 11px; }
-  .actions button { min-height: 44px; font-size: 18px; }
-  .start { min-height: 44px; font-size: 20px; width: 200px; }
-  .controls .question { font-size: 44px; }
-  .tiles button { min-height: 44px; }
-  .eyebrow { font-size: 13px; }
 }
-@media (max-height: 550px) and (orientation: portrait) {
-  .home { --pip: 33svh; }
+@media (405px < height <= 550px) and (orientation: portrait) {
   .board {
     --pip: clamp(88px, 100dvh - 355px, 28svh);
     grid-template-rows: minmax(120px, 1fr) auto;
   }
-  .tiles button { min-height: 44px; }
-  .controls .question { font-size: 44px; }
-  .eyebrow { font-size: 13px; }
+}
+@media (max-height: 550px) and (orientation: portrait), (max-width: 405px) and (max-height: 405px) {
+  .home { --pip: 33svh; }
   .rest { height: 18svh; }
   .interlude .panel { padding: 14px; }
   .actions, .totals { margin-top: 12px; }
-  .actions button { min-height: 44px; font-size: 18px; }
   .actions { gap: 12px; }
 }
-@media (max-height: 315px) {
+@media (max-height: 315px) and (width > 540px) {
   .title { height: 28%; }
   .demo { top: 39%; }
   .home { --pip: 39svh; }
   .launch { bottom: var(--bottom); }
+}
+@media (max-height: 315px), (max-height: 450px) and (orientation: portrait) {
   .controls { padding: 8px 10px; }
   .controls .question { font-size: 36px; margin-bottom: 4px; }
   .tiles { margin-top: 4px; gap: 9px 8px; }
   .clock { height: 18px; font-size: 13px; }
+}
+@media (max-height: 340px) {
   .interlude { padding-block: 8px 14px; }
   .interlude h1 { font-size: 24px; }
   .interlude .panel { padding-block: 5px; }
   .totals .badge { padding-block: 0; }
   .actions, .totals { margin-top: 8px; }
 }
+/* Leave the keys at full touch size when browser bars take up most of the height. */
+@media (max-height: 275px) and (min-width: 500px) {
+  dialog.panel { font-size: 15px; line-height: 1.1; }
+  .controls { display: grid; grid-template-columns: 1fr 62px; align-items: center; }
+  .controls .question { grid-area: 1 / 2 / 3; }
+  .tiles { grid-column: 1 / -1; }
+  .actions { grid-template-columns: 1fr 1fr; }
+  .actions button { font-size: 16px; padding-inline: 5px; }
+  .pause-panel .primary { grid-column: 1 / -1; }
+}
 @media (prefers-reduced-motion: reduce) {
+  /* Show both additions at once without repeating the intermediate sum. */
+  .demo { font-size: clamp(15px, 4.1svh, min(6.2vw, 44px)); }
+  .demo div { display: flex; gap: .25em; }
+  .demo p + p { opacity: 1; }
+  .demo p + p strong { display: none; }
   .trail .runner { transition: none; }
   .pip-cycle { transform: translateY(-12%); }
 }

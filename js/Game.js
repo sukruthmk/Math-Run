@@ -85,7 +85,7 @@ export default class Game extends Phaser.Scene {
         screen.querySelector('.timer').hidden = false;
       }
       this.stride();
-      this.tiles[digit].animate([{ backgroundColor: '#30ba99' }, {}], 220);
+      this.tiles[digit].animate([{ backgroundColor: '#0b8768', borderColor: '#89ffcb' }, {}], 220);
       this.nextQuestion();
       this.remaining = roundDuration;
       this.bar.style.transform = 'scaleX(1)';

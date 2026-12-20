@@ -8,16 +8,25 @@ A sunset run through the mountains with Pip, whose orange silhouette and streami
 - Frame a level side view with trees, open sky for the title, and a darker valley behind Pip. Keep the trail center at 75% of the landscape height in both orientations. Light catches forms at upper right. Keep grounding shadows separate from the sprites.
 - In both poses, keep the cream cheeks and tail tip, plum socks and ear tips, dark eyes, scarf and four-point gold pin. Carry the scarf shape and pin through to the logo's underline and glints.
 
+## Layout and motion
+
+The menu uses the tall valley on narrow phones and the wide valley elsewhere. During portrait play, the wide illustration fills the strip above the keypad. Its painted path falls at 93% of that strip because the image extends behind the controls. In [landscape](../art/preview/landscape.png) and very short windows, the trail sits beside the keypad. On the pause and results screens the seated pose scales down to leave room for the buttons and phone safe areas.
+
+- [`pip-run.webp`](pip-run.webp) holds 16 transparent 480 × 320 poses in a 4 × 4 grid. [`pip.css`](../pip.css) reads across each row from the top left. The base `--stride` in [`style.css`](../style.css) is 640 ms, or 40 ms per pose.
+- [`motion.css`](../motion.css) moves [`trail.svg`](trail.svg) under the paws and pulses the shadow in time with the gallop. A correct answer moves Pip forward and speeds up all three animations to 1.5× for 440 ms. The keypad stays still.
+- With reduced motion enabled at load time, [the preloader](../js/Preloader.js) requests [`pip.webp`](pip.webp) instead of the running sheet. The trail, lights and shadow stay still, and the menu shows both additions at once. Each correct answer still advances Pip immediately.
+
 ## Export notes
 
-The PNG masters were generated with the built-in OpenAI ImageGen tool. The portrait background and seated pose were created using the original landscape and leaping fox respectively as reference images. Keep both full-bleed backgrounds at source dimensions and preserve the alpha channel of both poses and the logo. Resize proportionally and export with Sharp's WebP encoder, smartSubsample and effort 6.
+The PNG masters were generated with the built-in OpenAI ImageGen tool. The portrait background and seated pose were created using the original landscape and leaping fox respectively as reference images. Keep both full-bleed backgrounds at source dimensions and preserve the alpha channel of the character and logo. Resize proportionally and export with Sharp's WebP encoder, smartSubsample and effort 6 for the stills. The [gallop generator and source parts](../art/pip/README.md) use effort 4 for the running sheet.
 
 | File | Width | Quality | Placement |
 | --- | ---: | ---: | --- |
 | valley.webp | 1672 | 91 | Wide background |
 | valley-tall.webp | 941 | 91 | Portrait background |
 | math-run.webp | 1140 | 94 | Menu title |
-| pip.webp | 920 | 93 | Bounding pose |
+| pip-run.webp | 1920 | 88 | Menu and running animation |
+| pip.webp | 920 | 93 | Still bounding pose for reduced motion |
 | pip-rest.webp | 720 | 92 | Seated pose |
 
 ## Generation prompts
